@@ -1,0 +1,5 @@
+{
+  "name": "ElPlan",
+  "description": "App for å markere elektriske punkter på et bilde av et rom for å gi oversikt til elektriker.",
+  "requestFramePermissions": []
+}

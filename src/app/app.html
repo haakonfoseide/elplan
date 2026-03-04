@@ -1,0 +1,867 @@
+@if (viewState() === 'start') {
+<div class="min-h-screen bg-slate-100 flex items-center justify-center p-4 md:p-8 font-sans">
+  <div class="max-w-5xl w-full bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-200/60">
+    <!-- Left side: Branding/Info -->
+    <div class="bg-slate-900 p-12 text-white flex flex-col justify-between md:w-5/12 relative overflow-hidden">
+      <!-- Decorative background elements -->
+      <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div class="absolute -top-[20%] -right-[20%] w-[70%] h-[70%] rounded-full bg-blue-500/20 blur-3xl"></div>
+        <div class="absolute -bottom-[20%] -left-[20%] w-[70%] h-[70%] rounded-full bg-emerald-500/20 blur-3xl"></div>
+      </div>
+      
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-12">
+          <div class="bg-blue-500 p-2 rounded-xl">
+            <mat-icon class="text-white block" style="width: 28px; height: 28px; font-size: 28px;">bolt</mat-icon>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">ElektrikerPlan</h1>
+        </div>
+        <h2 class="text-4xl font-light mb-6 leading-tight text-slate-100">Planlegg elektriske installasjoner <span class="font-semibold text-blue-400">visuelt.</span></h2>
+        <p class="text-slate-400 text-base leading-relaxed mb-8">
+          Last opp plantegninger, plasser ut stikkontakter, brytere og spotter. Bruk AI for å få forslag til plasseringer, og generer en ferdig utstyrsliste for prosjektet.
+        </p>
+        
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 text-slate-300">
+            <mat-icon class="text-emerald-400">check_circle</mat-icon>
+            <span class="text-sm">Automatisk utstyrsliste</span>
+          </div>
+          <div class="flex items-center gap-3 text-slate-300">
+            <mat-icon class="text-emerald-400">check_circle</mat-icon>
+            <span class="text-sm">AI-drevet rom-analyse</span>
+          </div>
+          <div class="flex items-center gap-3 text-slate-300">
+            <mat-icon class="text-emerald-400">check_circle</mat-icon>
+            <span class="text-sm">Eksport til PDF</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-16 text-slate-500 text-xs font-medium uppercase tracking-wider relative z-10">
+        Versjon 1.0 &bull; Sikker og effektiv
+      </div>
+    </div>
+    
+    <!-- Right side: Form -->
+    <div class="p-12 md:w-7/12 flex flex-col justify-center bg-white">
+      <div class="mb-8">
+        <h3 class="text-2xl font-semibold text-slate-900">Start nytt prosjekt</h3>
+        <p class="text-slate-500 mt-2">Fyll inn prosjektdetaljene for å komme i gang.</p>
+      </div>
+      
+      <div class="space-y-6">
+        <div>
+          <label for="customerName" class="block text-sm font-medium text-slate-700 mb-2">Kundenavn / Prosjektnavn</label>
+          <input id="customerName" type="text" [ngModel]="projectDetails().customerName" (ngModelChange)="updateProjectDetails('customerName', $event)" placeholder="f.eks. Ola Nordmann" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400">
+        </div>
+        <div>
+          <label for="address" class="block text-sm font-medium text-slate-700 mb-2">Adresse</label>
+          <input id="address" type="text" [ngModel]="projectDetails().address" (ngModelChange)="updateProjectDetails('address', $event)" placeholder="f.eks. Storgata 1, 0100 Oslo" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400">
+        </div>
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <label for="date" class="block text-sm font-medium text-slate-700 mb-2">Dato</label>
+            <input id="date" type="date" [ngModel]="projectDetails().date" (ngModelChange)="updateProjectDetails('date', $event)" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900">
+          </div>
+          <div>
+            <label for="electrician" class="block text-sm font-medium text-slate-700 mb-2">Utførende Elektriker</label>
+            <input id="electrician" type="text" [ngModel]="projectDetails().electrician" (ngModelChange)="updateProjectDetails('electrician', $event)" placeholder="Ditt navn" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900 placeholder:text-slate-400">
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-10 pt-8 border-t border-slate-100 flex flex-col gap-3">
+        <button (click)="viewState.set('editor')" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-4 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 text-lg shadow-sm shadow-blue-600/20">
+          Start Planlegging
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+        <label class="w-full cursor-pointer bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-6 py-4 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 text-lg">
+          <mat-icon>folder_open</mat-icon>
+          Åpne eksisterende prosjekt
+          <input type="file" accept=".json" class="hidden" (change)="loadProject($event); viewState.set('editor')">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+@if (viewState() === 'editor') {
+<div class="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center print:hidden">
+    <div class="flex items-center gap-4">
+      <button (click)="viewState.set('start')" class="text-gray-400 hover:text-blue-600 transition-colors" title="Tilbake til start">
+        <mat-icon>home</mat-icon>
+      </button>
+      <div class="w-px h-6 bg-gray-200"></div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-xl shadow-sm">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.5 8L11.5 18H16.5L13.5 26L22.5 15H17.5L19.5 8Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900">ElPlan</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button 
+        (click)="showProjectDetails.set(true)"
+        class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+        <mat-icon>assignment</mat-icon>
+        <span class="hidden sm:inline">Prosjektinfo</span>
+      </button>
+      <button 
+        (click)="showTotalSummary.set(true)"
+        class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+        <mat-icon>list_alt</mat-icon>
+        <span class="hidden sm:inline">Totaloversikt</span>
+      </button>
+      @if (activeRoom().imageSrc) {
+      <label class="cursor-pointer flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+        <mat-icon>folder_open</mat-icon>
+        <span class="hidden sm:inline">Åpne</span>
+        <input type="file" accept=".json" class="hidden" (change)="loadProject($event)">
+      </label>
+      <button 
+        (click)="saveProject()"
+        class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+        <mat-icon>save</mat-icon>
+        <span class="hidden sm:inline">Lagre</span>
+      </button>
+      <button 
+        (click)="printReport()"
+        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+        <mat-icon>print</mat-icon>
+        <span class="hidden sm:inline">Skriv ut / PDF</span>
+      </button>
+      }
+    </div>
+  </header>
+
+  <!-- Room Tabs -->
+  <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-2 overflow-x-auto print:hidden shadow-sm z-10 relative">
+    <div class="flex items-center bg-gray-100/80 p-1 rounded-xl">
+      @for (room of rooms(); track room.id) {
+        <button 
+          (click)="activeRoomId.set(room.id)"
+          [class.bg-white]="activeRoomId() === room.id"
+          [class.text-blue-700]="activeRoomId() === room.id"
+          [class.shadow-sm]="activeRoomId() === room.id"
+          [class.text-gray-600]="activeRoomId() !== room.id"
+          [class.hover:text-gray-900]="activeRoomId() !== room.id"
+          class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm transition-all whitespace-nowrap relative">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px;" [class.text-blue-600]="activeRoomId() === room.id">meeting_room</mat-icon>
+          {{ room.roomDetails.name || 'Nytt rom' }}
+          @if (rooms().length > 1) {
+            <mat-icon 
+              (click)="removeRoom(room.id, $event)"
+              class="text-gray-400 hover:text-red-500 ml-1 rounded-full hover:bg-red-50 transition-colors" 
+              style="font-size: 16px; width: 16px; height: 16px;">close</mat-icon>
+          }
+        </button>
+      }
+    </div>
+    <button 
+      (click)="addRoom()"
+      class="flex items-center gap-1 px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-xl transition-colors whitespace-nowrap border border-blue-100 ml-2">
+      <mat-icon style="font-size: 18px; width: 18px; height: 18px;">add</mat-icon>
+      Nytt rom
+    </button>
+  </div>
+
+  <!-- Print Header (Only visible when printing) -->
+  <div class="hidden print:block p-8 pb-4 border-b border-gray-200 mb-6">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="flex items-center justify-center w-10 h-10 bg-blue-600 rounded-xl shadow-sm" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19.5 8L11.5 18H16.5L13.5 26L22.5 15H17.5L19.5 8Z" fill="white" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900 leading-none">ElPlan</h1>
+        <p class="text-sm text-gray-500 mt-1">Elektriker-rapport</p>
+      </div>
+    </div>
+    
+    <!-- Project Details (Print) -->
+    <div class="grid grid-cols-2 gap-4 text-sm mb-6 border-b border-gray-200 pb-6">
+      <div>
+        <p><span class="font-semibold text-gray-500">Kunde:</span> {{ projectDetails().customerName || 'Ikke angitt' }}</p>
+        <p><span class="font-semibold text-gray-500">Adresse:</span> {{ projectDetails().address || 'Ikke angitt' }}</p>
+      </div>
+      <div>
+        <p><span class="font-semibold text-gray-500">Dato:</span> {{ projectDetails().date | date:'dd.MM.yyyy' }}</p>
+        <p><span class="font-semibold text-gray-500">Elektriker:</span> {{ projectDetails().electrician || 'Ikke angitt' }}</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 text-sm mb-6">
+      <div>
+        <p><span class="font-semibold text-gray-500">Romnavn:</span> {{ activeRoom().roomDetails.name || 'Ikke angitt' }}</p>
+        <p><span class="font-semibold text-gray-500">Romtype:</span> {{ activeRoom().roomDetails.type }}</p>
+      </div>
+      <div>
+        <p><span class="font-semibold text-gray-500">Dimensjoner:</span> 
+          {{ activeRoom().roomDetails.length || '?' }}m x {{ activeRoom().roomDetails.width || '?' }}m x {{ activeRoom().roomDetails.height || '?' }}m (L x B x H)
+        </p>
+      </div>
+      <div class="col-span-2 mt-2">
+        <p><span class="font-semibold text-gray-500">Spesielle forhold:</span></p>
+        <p class="mt-1">{{ activeRoom().roomDetails.specialConditions || 'Ingen spesielle forhold angitt.' }}</p>
+      </div>
+    </div>
+
+    <!-- Print Summary -->
+    <div class="border-t border-gray-200 pt-4 mt-4">
+      <h3 class="font-semibold text-gray-900 mb-3">Oppsummering av utstyr</h3>
+      <div class="grid grid-cols-4 gap-4 text-sm">
+        @if (summary().outlet > 0) { <div><span class="font-medium">{{ summary().outlet }}x</span> Stikkontakter</div> }
+        @if (summary().switch > 0) { <div><span class="font-medium">{{ summary().switch }}x</span> Lysbrytere</div> }
+        @if (summary().spotlight > 0) { <div><span class="font-medium">{{ summary().spotlight }}x</span> Spotter</div> }
+        @if (summary().smart > 0) { <div><span class="font-medium">{{ summary().smart }}x</span> Smart-styring</div> }
+        @if (summary().thermostat > 0) { <div><span class="font-medium">{{ summary().thermostat }}x</span> Termostater</div> }
+        @if (summary().data > 0) { <div><span class="font-medium">{{ summary().data }}x</span> Data/TV</div> }
+        @if (summary().ev_charger > 0) { <div><span class="font-medium">{{ summary().ev_charger }}x</span> Elbilladere</div> }
+        @if (summary().other > 0) { <div><span class="font-medium">{{ summary().other }}x</span> Annet</div> }
+        @if (summary().room > 0) { <div><span class="font-medium">{{ summary().room }}x</span> Rom</div> }
+        @if (summary().floor > 0) { <div><span class="font-medium">{{ summary().floor }}x</span> Etasjer</div> }
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Left Column: Room Details & Image Area -->
+    <div class="lg:col-span-2 flex flex-col gap-6">
+      
+      <!-- Room Details Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 print:hidden">
+        <h2 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <mat-icon class="text-gray-500">meeting_room</mat-icon>
+          Romdetaljer
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="roomName" class="block text-sm font-medium text-gray-700 mb-1">Romnavn</label>
+            <input 
+              id="roomName"
+              type="text" 
+              [ngModel]="activeRoom().roomDetails.name"
+              (ngModelChange)="updateRoomDetails('name', $event)"
+              placeholder="F.eks. Hovedsoverom" 
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <label for="roomType" class="block text-sm font-medium text-gray-700 mb-1">Romtype</label>
+            <select 
+              id="roomType"
+              [ngModel]="activeRoom().roomDetails.type"
+              (ngModelChange)="updateRoomDetails('type', $event)"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+              @for (type of roomTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+          
+          <div class="md:col-span-2">
+            <label for="roomLength" class="block text-sm font-medium text-gray-700 mb-1">Dimensjoner (meter)</label>
+            <div class="flex gap-2">
+              <div class="flex-1 relative">
+                <input id="roomLength" type="number" [ngModel]="activeRoom().roomDetails.length" (ngModelChange)="updateRoomDetails('length', $event)" placeholder="Lengde" class="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <span class="absolute right-3 top-2 text-gray-400 text-sm">L</span>
+              </div>
+              <div class="flex-1 relative">
+                <input id="roomWidth" type="number" [ngModel]="activeRoom().roomDetails.width" (ngModelChange)="updateRoomDetails('width', $event)" placeholder="Bredde" class="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <span class="absolute right-3 top-2 text-gray-400 text-sm">B</span>
+              </div>
+              <div class="flex-1 relative">
+                <input id="roomHeight" type="number" [ngModel]="activeRoom().roomDetails.height" (ngModelChange)="updateRoomDetails('height', $event)" placeholder="Høyde" class="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <span class="absolute right-3 top-2 text-gray-400 text-sm">H</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="md:col-span-2">
+            <label for="specialConditions" class="block text-sm font-medium text-gray-700 mb-1">Spesielle forhold</label>
+            <textarea 
+              id="specialConditions"
+              [ngModel]="activeRoom().roomDetails.specialConditions"
+              (ngModelChange)="updateRoomDetails('specialConditions', $event)"
+              placeholder="F.eks. betongvegger, vannrør i nærheten, skjult anlegg ønskes..." 
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+              rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col h-full min-h-[500px]">
+        
+        <!-- Upload State -->
+        @if (!activeRoom().imageSrc) {
+        <div class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-blue-200 rounded-2xl bg-blue-50/50 p-8 text-center transition-colors hover:bg-blue-50 hover:border-blue-300">
+          <div class="w-20 h-20 bg-white rounded-full shadow-sm flex items-center justify-center mb-6">
+            <mat-icon class="text-blue-500 text-4xl" style="width: 40px; height: 40px; font-size: 40px;">add_photo_alternate</mat-icon>
+          </div>
+          <h2 class="text-xl font-semibold text-gray-900 mb-2">Last opp plantegning eller bilde</h2>
+          <p class="text-gray-500 mb-8 max-w-md text-sm leading-relaxed">Ta et bilde av veggen, taket eller gulvet der du ønsker at elektrikeren skal utføre arbeid, eller last opp en eksisterende plantegning.</p>
+          
+          <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-xl font-medium transition-colors flex items-center gap-2 shadow-sm shadow-blue-600/20">
+            <mat-icon>upload</mat-icon>
+            Velg bilde fra enheten
+            <input type="file" accept="image/*" class="hidden" (change)="handleImageUpload($event)">
+          </label>
+        </div>
+        }
+
+        <!-- Image State -->
+        @if (activeRoom().imageSrc) {
+        <div class="relative flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-4 print:hidden">
+            <h2 class="text-lg font-medium">Marker punkter på bildet</h2>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1 mr-2 border-r border-gray-200 pr-3">
+                <button 
+                  (click)="undo()"
+                  [disabled]="!canUndo()"
+                  title="Angre"
+                  class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors">
+                  <mat-icon style="font-size: 20px; width: 20px; height: 20px;">undo</mat-icon>
+                </button>
+                <button 
+                  (click)="redo()"
+                  [disabled]="!canRedo()"
+                  title="Gjør om"
+                  class="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent transition-colors">
+                  <mat-icon style="font-size: 20px; width: 20px; height: 20px;">redo</mat-icon>
+                </button>
+              </div>
+              <button 
+                (click)="analyzeFloorPlan()"
+                [disabled]="isAnalyzing()"
+                class="text-sm bg-purple-100 text-purple-700 hover:bg-purple-200 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition-colors disabled:opacity-50">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px;">auto_awesome</mat-icon>
+                {{ isAnalyzing() ? 'Analyserer...' : 'Analyser tegning (AI)' }}
+              </button>
+              <label class="cursor-pointer text-sm text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+                <mat-icon style="font-size: 18px; width: 18px; height: 18px;">refresh</mat-icon>
+                Bytt bilde
+                <input type="file" accept="image/*" class="hidden" (change)="handleImageUpload($event)">
+              </label>
+            </div>
+          </div>
+          
+          <!-- Image Container -->
+          <button 
+            #imageContainer
+            class="relative inline-block border border-gray-200 rounded-lg overflow-hidden cursor-crosshair select-none bg-gray-100 w-full text-left"
+            (click)="handleImageClick($event)">
+            <img [src]="activeRoom().imageSrc" alt="Rom oversikt" class="w-full h-auto block" draggable="false">
+            
+            <!-- Markers -->
+            @for (marker of activeRoom().markers; track marker.id; let i = $index) {
+              @if (visibleLayers()[marker.type]) {
+              <div 
+                class="absolute transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group"
+                [style.left.%]="marker.x"
+                [style.top.%]="marker.y">
+                
+                <!-- Marker Pin -->
+                <div class="rounded-full text-white flex items-center justify-center shadow-md border-2 border-white relative z-10 cursor-move"
+                     (mousedown)="startDrag($event, marker.id)"
+                     [style.background-color]="markerSettings()[marker.type].color"
+                     [style.width.px]="markerSettings()[marker.type].size"
+                     [style.height.px]="markerSettings()[marker.type].size">
+                  <mat-icon [style.font-size.px]="markerSettings()[marker.type].size * 0.5" 
+                            [style.width.px]="markerSettings()[marker.type].size * 0.5" 
+                            [style.height.px]="markerSettings()[marker.type].size * 0.5">
+                    {{ getIconForType(marker.type) }}
+                  </mat-icon>
+                </div>
+                
+                <!-- Marker Number Badge -->
+                <div class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white z-20">
+                  {{ i + 1 }}
+                </div>
+                
+                <!-- Tooltip (Hover) -->
+                <div class="absolute top-full mt-1 bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-30 pointer-events-none print:hidden">
+                  {{ getLabelForType(marker.type) }}
+                </div>
+              </div>
+              }
+            }
+          </button>
+          
+          <p class="text-sm text-gray-500 mt-4 print:hidden">
+            <mat-icon class="align-middle text-gray-400" style="font-size: 16px; width: 16px; height: 16px;">info</mat-icon>
+            Klikk på bildet for å plassere en markør av valgt type.
+          </p>
+
+          @if (activeRoom().aiSuggestions) {
+          <div class="mt-6 bg-purple-50 border border-purple-200 rounded-xl p-5 print:hidden">
+            <h3 class="text-purple-900 font-medium flex items-center gap-2 mb-3">
+              <mat-icon class="text-purple-600">auto_awesome</mat-icon>
+              AI-Anbefalinger for rommet
+            </h3>
+            <div class="space-y-3">
+              @for (sugg of activeRoom().aiSuggestions; track sugg.navn) {
+              <div class="bg-white rounded-lg p-3 border border-purple-100 shadow-sm flex justify-between items-start gap-4">
+                <div>
+                  <h4 class="font-medium text-gray-900">{{ sugg.navn }}</h4>
+                  <p class="text-sm text-gray-600 mt-1">{{ sugg.anbefaling }}</p>
+                </div>
+                @if (sugg.markers && sugg.markers.length > 0) {
+                <button 
+                  (click)="applyAiMarkers(sugg)"
+                  class="shrink-0 text-xs bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1">
+                  <mat-icon style="font-size: 16px; width: 16px; height: 16px;">add_circle</mat-icon>
+                  Legg til punkter
+                </button>
+                }
+              </div>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right Column: Controls & List -->
+    <div class="flex flex-col gap-6">
+      
+      <!-- Summary Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+        <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Oppsummering</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-blue-50 rounded-lg p-3 text-center border border-blue-100">
+            <span class="block text-2xl font-bold text-blue-700">{{ summary().outlet }}</span>
+            <span class="text-xs text-blue-600 font-medium uppercase">Stikk</span>
+          </div>
+          <div class="bg-green-50 rounded-lg p-3 text-center border border-green-100">
+            <span class="block text-2xl font-bold text-green-700">{{ summary().switch }}</span>
+            <span class="text-xs text-green-600 font-medium uppercase">Brytere</span>
+          </div>
+          <div class="bg-yellow-50 rounded-lg p-3 text-center border border-yellow-100">
+            <span class="block text-2xl font-bold text-yellow-700">{{ summary().spotlight }}</span>
+            <span class="text-xs text-yellow-600 font-medium uppercase">Spotter</span>
+          </div>
+          <div class="bg-purple-50 rounded-lg p-3 text-center border border-purple-100">
+            <span class="block text-2xl font-bold text-purple-700">{{ summary().smart }}</span>
+            <span class="text-xs text-purple-600 font-medium uppercase">Smart</span>
+          </div>
+          <div class="bg-red-50 rounded-lg p-3 text-center border border-red-100">
+            <span class="block text-2xl font-bold text-red-700">{{ summary().thermostat }}</span>
+            <span class="text-xs text-red-600 font-medium uppercase">Termostat</span>
+          </div>
+          <div class="bg-teal-50 rounded-lg p-3 text-center border border-teal-100">
+            <span class="block text-2xl font-bold text-teal-700">{{ summary().data }}</span>
+            <span class="text-xs text-teal-600 font-medium uppercase">Data</span>
+          </div>
+          <div class="bg-emerald-50 rounded-lg p-3 text-center border border-emerald-100">
+            <span class="block text-2xl font-bold text-emerald-700">{{ summary().ev_charger }}</span>
+            <span class="text-xs text-emerald-600 font-medium uppercase">Elbil</span>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-3 text-center border border-gray-200">
+            <span class="block text-2xl font-bold text-gray-700">{{ summary().other }}</span>
+            <span class="text-xs text-gray-600 font-medium uppercase">Annet</span>
+          </div>
+          <div class="bg-orange-50 rounded-lg p-3 text-center border border-orange-100">
+            <span class="block text-2xl font-bold text-orange-700">{{ summary().room }}</span>
+            <span class="text-xs text-orange-600 font-medium uppercase">Rom</span>
+          </div>
+          <div class="bg-violet-50 rounded-lg p-3 text-center border border-violet-100">
+            <span class="block text-2xl font-bold text-violet-700">{{ summary().floor }}</span>
+            <span class="text-xs text-violet-600 font-medium uppercase">Etasje</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tools Panel -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 print:hidden">
+        <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Verktøy & Lag</h3>
+        
+        @if (!activeRoom().imageSrc) {
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center">
+            <mat-icon class="text-slate-400 mb-2" style="width: 32px; height: 32px; font-size: 32px;">construction</mat-icon>
+            <p class="text-sm text-slate-600 font-medium">Verktøy er deaktivert</p>
+            <p class="text-xs text-slate-500 mt-1">Last opp et bilde først for å bruke verktøyene.</p>
+          </div>
+        } @else {
+        <div class="grid grid-cols-3 gap-3">
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('outlet')"
+              [class.ring-2]="selectedType() === 'outlet'"
+              [class.ring-blue-600]="selectedType() === 'outlet'"
+              [class.bg-blue-50]="selectedType() === 'outlet'"
+              [class.border-blue-200]="selectedType() === 'outlet'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'outlet'" class="text-gray-600 mb-1">power</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Stikkontakt (1)</span>
+            </button>
+            <button (click)="toggleLayer('outlet')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().outlet ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().outlet ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+          
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('switch')"
+              [class.ring-2]="selectedType() === 'switch'"
+              [class.ring-blue-600]="selectedType() === 'switch'"
+              [class.bg-blue-50]="selectedType() === 'switch'"
+              [class.border-blue-200]="selectedType() === 'switch'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'switch'" class="text-gray-600 mb-1">toggle_on</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Lysbryter (2)</span>
+            </button>
+            <button (click)="toggleLayer('switch')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().switch ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().switch ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+          
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('spotlight')"
+              [class.ring-2]="selectedType() === 'spotlight'"
+              [class.ring-blue-600]="selectedType() === 'spotlight'"
+              [class.bg-blue-50]="selectedType() === 'spotlight'"
+              [class.border-blue-200]="selectedType() === 'spotlight'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'spotlight'" class="text-gray-600 mb-1">lightbulb</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Spotlight (3)</span>
+            </button>
+            <button (click)="toggleLayer('spotlight')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().spotlight ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().spotlight ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('smart')"
+              [class.ring-2]="selectedType() === 'smart'"
+              [class.ring-blue-600]="selectedType() === 'smart'"
+              [class.bg-blue-50]="selectedType() === 'smart'"
+              [class.border-blue-200]="selectedType() === 'smart'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'smart'" class="text-gray-600 mb-1">router</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Smart (4)</span>
+            </button>
+            <button (click)="toggleLayer('smart')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().smart ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().smart ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('thermostat')"
+              [class.ring-2]="selectedType() === 'thermostat'"
+              [class.ring-blue-600]="selectedType() === 'thermostat'"
+              [class.bg-blue-50]="selectedType() === 'thermostat'"
+              [class.border-blue-200]="selectedType() === 'thermostat'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'thermostat'" class="text-gray-600 mb-1">thermostat</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Termostat (5)</span>
+            </button>
+            <button (click)="toggleLayer('thermostat')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().thermostat ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().thermostat ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('data')"
+              [class.ring-2]="selectedType() === 'data'"
+              [class.ring-blue-600]="selectedType() === 'data'"
+              [class.bg-blue-50]="selectedType() === 'data'"
+              [class.border-blue-200]="selectedType() === 'data'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'data'" class="text-gray-600 mb-1">settings_ethernet</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Data/TV (6)</span>
+            </button>
+            <button (click)="toggleLayer('data')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().data ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().data ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('ev_charger')"
+              [class.ring-2]="selectedType() === 'ev_charger'"
+              [class.ring-blue-600]="selectedType() === 'ev_charger'"
+              [class.bg-blue-50]="selectedType() === 'ev_charger'"
+              [class.border-blue-200]="selectedType() === 'ev_charger'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'ev_charger'" class="text-gray-600 mb-1">ev_station</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Elbillader (7)</span>
+            </button>
+            <button (click)="toggleLayer('ev_charger')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().ev_charger ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().ev_charger ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+          
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('other')"
+              [class.ring-2]="selectedType() === 'other'"
+              [class.ring-blue-600]="selectedType() === 'other'"
+              [class.bg-blue-50]="selectedType() === 'other'"
+              [class.border-blue-200]="selectedType() === 'other'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'other'" class="text-gray-600 mb-1">build</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Annet (8)</span>
+            </button>
+            <button (click)="toggleLayer('other')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().other ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().other ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('room')"
+              [class.ring-2]="selectedType() === 'room'"
+              [class.ring-blue-600]="selectedType() === 'room'"
+              [class.bg-blue-50]="selectedType() === 'room'"
+              [class.border-blue-200]="selectedType() === 'room'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'room'" class="text-gray-600 mb-1">meeting_room</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Rom (9)</span>
+            </button>
+            <button (click)="toggleLayer('room')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().room ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().room ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <button 
+              (click)="selectedType.set('floor')"
+              [class.ring-2]="selectedType() === 'floor'"
+              [class.ring-blue-600]="selectedType() === 'floor'"
+              [class.bg-blue-50]="selectedType() === 'floor'"
+              [class.border-blue-200]="selectedType() === 'floor'"
+              class="flex flex-col items-center justify-center p-3 rounded-xl border border-gray-200 hover:bg-gray-50 transition-all flex-1">
+              <mat-icon [class.text-blue-600]="selectedType() === 'floor'" class="text-gray-600 mb-1">layers</mat-icon>
+              <span class="text-xs font-medium text-gray-700">Etasje (0)</span>
+            </button>
+            <button (click)="toggleLayer('floor')" class="text-xs text-gray-500 hover:text-gray-900 flex items-center justify-center gap-1 py-1">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">{{ visibleLayers().floor ? 'visibility' : 'visibility_off' }}</mat-icon>
+              {{ visibleLayers().floor ? 'Skjul' : 'Vis' }}
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Marker Settings -->
+      @if (activeRoom().imageSrc) {
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 print:hidden">
+        <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Innstillinger for valgt verktøy</h3>
+        <div class="flex flex-col gap-4">
+          <div>
+            <label for="markerColor" class="block text-sm font-medium text-gray-700 mb-1">Farge</label>
+            <input id="markerColor" type="color" 
+                   [ngModel]="markerSettings()[selectedType()].color"
+                   (ngModelChange)="updateMarkerSetting(selectedType(), 'color', $event)"
+                   class="w-full h-10 rounded cursor-pointer border border-gray-300">
+          </div>
+          <div>
+            <label for="markerSize" class="block text-sm font-medium text-gray-700 mb-1">Størrelse ({{ markerSettings()[selectedType()].size }}px)</label>
+            <input id="markerSize" type="range" min="16" max="64" 
+                   [ngModel]="markerSettings()[selectedType()].size"
+                   (ngModelChange)="updateMarkerSetting(selectedType(), 'size', $event)"
+                   class="w-full">
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- Markers List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex-1 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Arbeidsliste</h3>
+        </div>
+        
+        @if (activeRoom().markers.length === 0) {
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-10 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="w-16 h-16 bg-white rounded-full shadow-sm flex items-center justify-center mb-4">
+            <mat-icon class="text-slate-300 text-3xl" style="width: 32px; height: 32px; font-size: 32px;">format_list_bulleted</mat-icon>
+          </div>
+          <p class="text-slate-600 font-medium">Ingen punkter lagt til enda</p>
+          <p class="text-slate-400 text-sm mt-1 max-w-[200px]">Klikk på bildet for å plassere utstyr, så dukker de opp her.</p>
+        </div>
+        }
+
+        <div class="flex-1 overflow-y-auto pr-2 space-y-4">
+          @for (marker of activeRoom().markers; track marker.id; let i = $index) {
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 relative group">
+            
+            <div class="flex items-start gap-3">
+              <!-- Number Badge -->
+              <div class="bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                {{ i + 1 }}
+              </div>
+              
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <mat-icon class="text-gray-500" style="font-size: 16px; width: 16px; height: 16px;">{{ getIconForType(marker.type) }}</mat-icon>
+                  <span class="font-medium text-sm text-gray-900">{{ getLabelForType(marker.type) }}</span>
+                </div>
+                
+                <textarea 
+                  [ngModel]="marker.description"
+                  (ngModelChange)="updateMarkerDescription(marker.id, $event)"
+                  placeholder="Legg til beskrivelse (f.eks. 'Ny dobbel stikkontakt', 'Dimmer')..."
+                  class="w-full text-sm bg-white border border-gray-300 rounded-md p-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none print:hidden"
+                  rows="2"></textarea>
+                  
+                <!-- Print view for description -->
+                <p class="hidden print:block text-sm text-gray-700 mt-1">
+                  {{ marker.description || 'Ingen spesifikk beskrivelse.' }}
+                </p>
+              </div>
+              
+              <button 
+                (click)="removeMarker(marker.id)"
+                class="text-gray-400 hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50 print:hidden"
+                title="Fjern punkt">
+                <mat-icon style="font-size: 20px; width: 20px; height: 20px;">delete</mat-icon>
+              </button>
+            </div>
+            
+          </div>
+          }
+        </div>
+      </div>
+      
+    </div>
+  </main>
+
+  <!-- Modals -->
+  @if (showProjectDetails()) {
+  <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 print:hidden" (click)="showProjectDetails.set(false)" (keydown.escape)="showProjectDetails.set(false)" tabindex="0">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()" tabindex="0">
+      <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-slate-900 flex items-center gap-2">
+          <mat-icon class="text-blue-600">assignment</mat-icon>
+          Prosjektdetaljer
+        </h2>
+        <button (click)="showProjectDetails.set(false)" class="text-slate-400 hover:text-slate-600 hover:bg-slate-200/50 p-1.5 rounded-lg transition-colors">
+          <mat-icon style="font-size: 20px; width: 20px; height: 20px;">close</mat-icon>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div>
+          <label for="modalCustomerName" class="block text-sm font-medium text-slate-700 mb-1.5">Kundenavn / Prosjektnavn</label>
+          <input id="modalCustomerName" type="text" [ngModel]="projectDetails().customerName" (ngModelChange)="updateProjectDetails('customerName', $event)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900">
+        </div>
+        <div>
+          <label for="modalAddress" class="block text-sm font-medium text-slate-700 mb-1.5">Adresse</label>
+          <input id="modalAddress" type="text" [ngModel]="projectDetails().address" (ngModelChange)="updateProjectDetails('address', $event)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label for="modalDate" class="block text-sm font-medium text-slate-700 mb-1.5">Dato</label>
+            <input id="modalDate" type="date" [ngModel]="projectDetails().date" (ngModelChange)="updateProjectDetails('date', $event)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900">
+          </div>
+          <div>
+            <label for="modalElectrician" class="block text-sm font-medium text-slate-700 mb-1.5">Utførende Elektriker</label>
+            <input id="modalElectrician" type="text" [ngModel]="projectDetails().electrician" (ngModelChange)="updateProjectDetails('electrician', $event)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-slate-900">
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button (click)="showProjectDetails.set(false)" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl font-medium transition-colors shadow-sm shadow-blue-600/20">
+          Ferdig
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (showTotalSummary()) {
+  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 print:hidden">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-900">Totaloversikt (Alle rom)</h2>
+        <button (click)="showTotalSummary.set(false)" class="text-gray-400 hover:text-gray-600">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div class="bg-gray-50 rounded-lg p-4 text-center border border-gray-200 col-span-2 sm:col-span-4">
+          <span class="block text-3xl font-bold text-gray-900">{{ totalSummary().total }}</span>
+          <span class="text-sm text-gray-600 font-medium uppercase">Totalt antall punkter</span>
+        </div>
+        <div class="bg-blue-50 rounded-lg p-3 text-center border border-blue-100">
+          <span class="block text-2xl font-bold text-blue-700">{{ totalSummary().outlet }}</span>
+          <span class="text-xs text-blue-600 font-medium uppercase">Stikk</span>
+        </div>
+        <div class="bg-green-50 rounded-lg p-3 text-center border border-green-100">
+          <span class="block text-2xl font-bold text-green-700">{{ totalSummary().switch }}</span>
+          <span class="text-xs text-green-600 font-medium uppercase">Brytere</span>
+        </div>
+        <div class="bg-yellow-50 rounded-lg p-3 text-center border border-yellow-100">
+          <span class="block text-2xl font-bold text-yellow-700">{{ totalSummary().spotlight }}</span>
+          <span class="text-xs text-yellow-600 font-medium uppercase">Spotter</span>
+        </div>
+        <div class="bg-purple-50 rounded-lg p-3 text-center border border-purple-100">
+          <span class="block text-2xl font-bold text-purple-700">{{ totalSummary().smart }}</span>
+          <span class="text-xs text-purple-600 font-medium uppercase">Smart</span>
+        </div>
+        <div class="bg-red-50 rounded-lg p-3 text-center border border-red-100">
+          <span class="block text-2xl font-bold text-red-700">{{ totalSummary().thermostat }}</span>
+          <span class="text-xs text-red-600 font-medium uppercase">Termostat</span>
+        </div>
+        <div class="bg-teal-50 rounded-lg p-3 text-center border border-teal-100">
+          <span class="block text-2xl font-bold text-teal-700">{{ totalSummary().data }}</span>
+          <span class="text-xs text-teal-600 font-medium uppercase">Data</span>
+        </div>
+        <div class="bg-emerald-50 rounded-lg p-3 text-center border border-emerald-100">
+          <span class="block text-2xl font-bold text-emerald-700">{{ totalSummary().ev_charger }}</span>
+          <span class="text-xs text-emerald-600 font-medium uppercase">Elbil</span>
+        </div>
+        <div class="bg-orange-50 rounded-lg p-3 text-center border border-orange-100">
+          <span class="block text-2xl font-bold text-orange-700">{{ totalSummary().room }}</span>
+          <span class="text-xs text-orange-600 font-medium uppercase">Rom</span>
+        </div>
+        <div class="bg-violet-50 rounded-lg p-3 text-center border border-violet-100">
+          <span class="block text-2xl font-bold text-violet-700">{{ totalSummary().floor }}</span>
+          <span class="text-xs text-violet-600 font-medium uppercase">Etasje</span>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3 text-center border border-gray-200">
+          <span class="block text-2xl font-bold text-gray-700">{{ totalSummary().other }}</span>
+          <span class="text-xs text-gray-600 font-medium uppercase">Annet</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 rounded-xl p-5 border border-gray-200">
+        <h3 class="font-semibold text-gray-900 mb-2">Grovt kostnadsestimat</h3>
+        <p class="text-sm text-gray-600 mb-4">Dette er et veiledende estimat basert på standardpriser. Faktisk pris vil variere.</p>
+        <div class="text-3xl font-bold text-gray-900">{{ estimatedCost() | number:'1.0-0' }} kr</div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button (click)="showTotalSummary.set(false)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-2 rounded-lg font-medium transition-colors">
+          Lukk
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</div>
+}
